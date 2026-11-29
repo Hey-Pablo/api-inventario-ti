@@ -67,20 +67,11 @@
         .output-json {
             color: #ce9178;
         }
-        .error {
-            color: #f44747;
-        }
         .success {
             color: #4ec9b0;
         }
         .comment {
             color: #6a9955;
-        }
-        .section-title {
-            color: #dcdcaa;
-            font-weight: bold;
-            margin-top: 20px;
-            margin-bottom: 8px;
         }
         @keyframes blink {
             0%, 50% { opacity: 1; }
@@ -94,7 +85,6 @@
             vertical-align: text-bottom;
             animation: blink 1s infinite;
         }
-        .hidden { display: none; }
     </style>
 </head>
 <body>
@@ -103,7 +93,7 @@
             <div class="traffic-light red"></div>
             <div class="traffic-light yellow"></div>
             <div class="traffic-light green"></div>
-            <div class="terminal-title">api-inventario-ti — demonstração local</div>
+            <div class="terminal-title">api-inventario-ti — demonstração</div>
         </div>
         <div class="terminal-body" id="terminal"></div>
     </div>
@@ -111,91 +101,36 @@
     <script>
         const terminal = document.getElementById('terminal');
         const steps = [
-            // 1. Subir a API
-            { type: 'comment', text: '# Iniciar API localmente (modo dev com PGlite em memória)' },
-            { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'npm run dev\n' },
-            { type: 'output', text: '[INFO] 19:30:15 Servidor rodando em http://localhost:3000\n' },
-            { type: 'output', text: '[INFO] 19:30:15 PGlite pronto — banco em memória\n' },
-            { type: 'output', text: '[INFO] 19:30:15 Swagger UI em http://localhost:3000/docs\n\n' },
-
-            // 2. Health check
-            { type: 'comment', text: '# Verificar saúde da API' },
+            { type: 'comment', text: '# API de Inventário de TI - Demonstração rápida\n' },
             { type: 'prompt', text: '$ ' },
             { type: 'command', text: 'curl -s http://localhost:3000/health | jq .\n' },
             { type: 'output-json', text: '{\n  "status": "ok"\n}\n\n' },
-
-            // 3. Login admin
-            { type: 'comment', text: '# Login como ADMIN (senha fictícia de 12+ chars)' },
+            { type: 'comment', text: '# Login ADMIN\n' },
             { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s -X POST http://localhost:3000/auth/login \\\n  -H "Content-Type: application/json" \\\n  -d \'{"email":"admin@example.com","senha":"senha-ficticia-12345"}\' | jq .\n' },
-            { type: 'output-json', text: '{\n  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXBlbCI6IkFETUlOIiwic3ViIjoiYWRtaW4tdXVpZCIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxNzAwMDAzNjAwfQ.xxx"\n}\n\n' },
-
-            // 4. Listar filiais
-            { type: 'comment', text: '# Listar filiais (ADMIN/TECNICO)' },
+            { type: 'command', text: 'TOKEN=$(curl -s -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" -d \'{"email":"admin@example.com","senha":"senha-ficticia-12345"}\' | jq -r .token)\n\n' },
+            { type: 'comment', text: '# Criar equipamento\n' },
             { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s -H "Authorization: Bearer $TOKEN" http://localhost:3000/filiais | jq .\n' },
-            { type: 'output-json', text: '[\n  { "id": "filial-uuid-1", "nome": "Matriz fictícia" },\n  { "id": "filial-uuid-2", "nome": "Filial fictícia" }\n]\n\n' },
-
-            // 5. Criar equipamento
-            { type: 'comment', text: '# Criar equipamento na Matriz' },
+            { type: 'command', text: 'curl -s -X POST http://localhost:3000/equipamentos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d \'{"nome":"Monitor Dell 24","patrimonio":"EQ-001","filialId":"filial-uuid-1"}\' | jq .\n' },
+            { type: 'output-json', text: '{\n  "id": "equip-uuid-1",\n  "nome": "Monitor Dell 24",\n  "patrimonio": "EQ-001",\n  "filialId": "filial-uuid-1"\n}\n\n' },
+            { type: 'comment', text: '# Criar licença\n' },
             { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s -X POST http://localhost:3000/equipamentos \\\n  -H "Authorization: Bearer $TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"nome":"Notebook Dell Latitude 5400","patrimonio":"EQ-001","filialId":"filial-uuid-1"}\' | jq .\n' },
-            { type: 'output-json', text: '{\n  "id": "equip-uuid-1",\n  "nome": "Notebook Dell Latitude 5400",\n  "patrimonio": "EQ-001",\n  "filialId": "filial-uuid-1"\n}\n\n' },
-
-            // 6. Listar equipamentos com paginação
-            { type: 'comment', text: '# Listar equipamentos com filtro e paginação' },
-            { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:3000/equipamentos?pagina=1&limite=5&nome=dell" | jq .\n' },
-            { type: 'output-json', text: '{\n  "dados": [\n    { "id": "equip-uuid-1", "nome": "Notebook Dell Latitude 5400", "patrimonio": "EQ-001", "filialId": "filial-uuid-1" }\n  ],\n  "total": 5,\n  "pagina": 1,\n  "limite": 5\n}\n\n' },
-
-            // 7. Movimentar equipamento
-            { type: 'comment', text: '# Movimentar equipamento para outra filial' },
-            { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s -X POST http://localhost:3000/equipamentos/equip-uuid-1/movimentar \\\n  -H "Authorization: Bearer $TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"destinoId":"filial-uuid-2"}\' | jq .\n' },
-            { type: 'output-json', text: '{\n  "id": "mov-uuid-1",\n  "equipamentoId": "equip-uuid-1",\n  "origemId": "filial-uuid-1",\n  "destinoId": "filial-uuid-2",\n  "criadoEm": "2026-11-29T19:35:00.000Z"\n}\n\n' },
-
-            // 8. Histórico de movimentações
-            { type: 'comment', text: '# Ver histórico de movimentações do equipamento' },
-            { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s -H "Authorization: Bearer $TOKEN" http://localhost:3000/equipamentos/equip-uuid-1/historico | jq .\n' },
-            { type: 'output-json', text: '[\n  { "id": "mov-uuid-1", "equipamentoId": "equip-uuid-1", "origemId": "filial-uuid-1", "destinoId": "filial-uuid-2", "criadoEm": "2026-11-29T19:35:00.000Z" }\n]\n\n' },
-
-            // 9. Criar licença
-            { type: 'comment', text: '# Criar licença de software' },
-            { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s -X POST http://localhost:3000/licencas \\\n  -H "Authorization: Bearer $TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"nome":"Microsoft Office 365 E3","tipo":"SOFTWARE","fabricante":"Microsoft","quantidadeAtual":45,"quantidadeMaxima":50,"vencimento":"2025-06-15T00:00:00.000Z"}\' | jq .\n' },
-            { type: 'output-json', text: '{\n  "id": "lic-uuid-1",\n  "nome": "Microsoft Office 365 E3",\n  "tipo": "SOFTWARE",\n  "fabricante": "Microsoft",\n  "quantidadeAtual": 45,\n  "quantidadeMaxima": 50,\n  "vencimento": "2025-06-15T00:00:00.000Z"\n}\n\n' },
-
-            // 10. Listar licenças vencendo em 30 dias
-            { type: 'comment', text: '# Listar licenças vencendo nos próximos 30 dias' },
-            { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:3000/licencas?dias=30" | jq .\n' },
-            { type: 'output-json', text: '[\n  { "id": "lic-uuid-1", "nome": "Microsoft Office 365 E3", "tipo": "SOFTWARE", "fabricante": "Microsoft", "quantidadeAtual": 45, "quantidadeMaxima": 50, "vencimento": "2025-06-15T00:00:00.000Z" },\n  { "id": "lic-uuid-2", "nome": "Adobe Creative Cloud", "tipo": "SOFTWARE", "fabricante": "Adobe", "quantidadeAtual": 15, "quantidadeMaxima": 20, "vencimento": "2025-09-30T00:00:00.000Z" }\n]\n\n' },
-
-            // 11. Relatório por filial (só ADMIN)
-            { type: 'comment', text: '# Relatório agregado por filial (apenas ADMIN)' },
+            { type: 'command', text: 'curl -s -X POST http://localhost:3000/licencas -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d \'{"nome":"Microsoft Office 365","tipo":"SOFTWARE","fabricante":"Microsoft","quantidadeAtual":45,"quantidadeMaxima":50,"vencimento":"2025-06-15"}\' | jq .\n' },
+            { type: 'output-json', text: '{\n  "id": "lic-uuid-1",\n  "nome": "Microsoft Office 365",\n  "tipo": "SOFTWARE",\n  "quantidadeAtual": 45,\n  "quantidadeMaxima": 50\n}\n\n' },
+            { type: 'comment', text: '# Relatório\n' },
             { type: 'prompt', text: '$ ' },
             { type: 'command', text: 'curl -s -H "Authorization: Bearer $TOKEN" http://localhost:3000/relatorios/por-filial | jq .\n' },
-            { type: 'output-json', text: '[\n  {\n    "id": "filial-uuid-1",\n    "nome": "Matriz fictícia",\n    "equipamentos": { "total": 3, "valorTotal": "0" },\n    "licencas": { "total": 4 },\n    "movimentacoes": { "ultimos7Dias": 1, "ultimos30Dias": 2 },\n    "resumo": "Filial Matriz fictícia: 3 equipamentos, 4 licenças, 1 movimentações nos últimos 7 dias."\n  },\n  {\n    "id": "filial-uuid-2",\n    "nome": "Filial fictícia",\n    "equipamentos": { "total": 2, "valorTotal": "0" },\n    "licencas": { "total": 4 },\n    "movimentacoes": { "ultimos7Dias": 0, "ultimos30Dias": 1 },\n    "resumo": "Filial Filial fictícia: 2 equipamentos, 4 licenças, 0 movimentações nos últimos 7 dias."\n  }\n]\n\n' },
-
-            // 12. Swagger UI
-            { type: 'comment', text: '# Documentação OpenAPI/Swagger disponível em http://localhost:3000/docs' },
+            { type: 'output-json', text: '[\n  {\n    "id": "filial-uuid-1",\n    "nome": "Matriz fictícia",\n    "equipamentos": { "total": 1 },\n    "licencas": { "total": 1 }\n  }\n]\n\n' },
+            { type: 'comment', text: '# Documentação: curl -s http://localhost:3000/docs/swagger.json\n' },
             { type: 'prompt', text: '$ ' },
-            { type: 'command', text: 'curl -s http://localhost:3000/docs/swagger.json | jq ".info"\n' },
-            { type: 'output-json', text: '{\n  "title": "API de Inventário de TI",\n  "version": "1.0.0",\n  "description": "API REST para controle de equipamentos, licenças e movimentações entre filiais"\n}\n\n' },
-
-            { type: 'success', text: '\n✓ Demonstração concluída — API funcionando com dados fictícios\n' },
-            { type: 'comment', text: '# Próximos passos: configurar PostgreSQL real, Docker, CI/CD' },
-            { type: 'prompt', text: '$ ' },
-            { type: 'cursor', text: '' }
+            { type: 'command', text: 'echo "✓ API funcionando com dados fictícios"\n\n' },
+            { type: 'success', text: '' }
         ];
 
         let stepIndex = 0;
         let charIndex = 0;
         let currentText = '';
-        const typingSpeed = 15;
-        const pauseBetweenSteps = 400;
+        const typingSpeed = 12;
+        const pauseBetweenSteps = 100;
 
         function typeStep() {
             if (stepIndex >= steps.length) return;
@@ -203,37 +138,35 @@
             const step = steps[stepIndex];
             const fullText = step.text || '';
 
-            if (step.type === 'cursor') {
-                terminal.innerHTML += '<span class="cursor"></span>';
-                return;
-            }
-
             if (charIndex < fullText.length) {
                 currentText += fullText[charIndex];
                 charIndex++;
 
-                // Render current line
                 const lines = terminal.innerHTML.split('\n');
                 const lastLine = lines[lines.length - 1];
                 const promptMatch = lastLine.match(/(<span class="prompt">\$ <\/span>)(.*)/);
                 if (promptMatch && step.type === 'command') {
-                    lines[lines.length - 1] = promptMatch[1] + '<span class="command">' + currentText + '</span><span class="cursor"></span>';
+                    lines[lines.length - 1] = promptMatch[1] + '<span class="command">' + currentText + '</span>';
                 } else if (step.type === 'command') {
-                    lines[lines.length - 1] = '<span class="command">' + currentText + '</span><span class="cursor"></span>';
-                } else {
-                    // For other types, we build incrementally
+                    lines[lines.length - 1] = '<span class="command">' + currentText + '</span>';
+                } else if (step.type !== 'prompt') {
                     const className = step.type === 'output' ? 'output' :
                                      step.type === 'output-json' ? 'output-json' :
-                                     step.type === 'error' ? 'error' :
                                      step.type === 'success' ? 'success' :
                                      step.type === 'comment' ? 'comment' : '';
-                    lines[lines.length - 1] = '<span class="' + className + '">' + currentText + '</span><span class="cursor"></span>';
+                    if (className) {
+                        lines[lines.length - 1] = '<span class="' + className + '">' + currentText + '</span>';
+                    }
                 }
                 terminal.innerHTML = lines.join('\n');
                 terminal.scrollTop = terminal.scrollHeight;
                 setTimeout(typeStep, typingSpeed);
             } else {
-                // Step complete, move to next
+                if (step.type !== 'prompt') {
+                    if (step.type === 'command' && !promptMatch) {
+                        terminal.innerHTML += '\n\n';
+                    }
+                }
                 charIndex = 0;
                 currentText = '';
                 stepIndex++;
@@ -241,21 +174,13 @@
             }
         }
 
-        // Initialize with first step
         function startTyping() {
             if (stepIndex >= steps.length) return;
             const step = steps[stepIndex];
-            if (step.type === 'cursor') {
-                terminal.innerHTML += '<span class="cursor"></span>';
-                stepIndex++;
-                setTimeout(startTyping, pauseBetweenSteps);
-                return;
-            }
             const className = step.type === 'prompt' ? 'prompt' :
                              step.type === 'command' ? 'command' :
                              step.type === 'output' ? 'output' :
                              step.type === 'output-json' ? 'output-json' :
-                             step.type === 'error' ? 'error' :
                              step.type === 'success' ? 'success' :
                              step.type === 'comment' ? 'comment' : '';
             terminal.innerHTML += '<span class="' + className + '"></span>';

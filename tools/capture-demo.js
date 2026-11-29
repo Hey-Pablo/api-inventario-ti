@@ -18,8 +18,8 @@ async function captureDemo() {
     const demoPath = path.resolve('/tmp/api-inventario-ti/tools/demo-terminal.html');
     await page.goto(`file://${demoPath}`);
 
-    // Wait for the animation to complete
-    await page.waitForTimeout(25000);
+    // Wait for the animation to complete (15-18 seconds for ~20s target)
+    await page.waitForTimeout(17500);
 
     await context.close();
     await browser.close();
@@ -37,7 +37,7 @@ async function captureDemo() {
         const browser2 = await chromium.launch({ headless: true });
         const page2 = await browser2.newPage({ viewport: { width: 1280, height: 800 } });
         await page2.goto(`file://${demoPath}`);
-        await page2.waitForTimeout(12000); // Middle frame
+        await page2.waitForTimeout(8500); // Middle frame for 17.5s video at half
         await page2.screenshot({ path: '/tmp/api-inventario-ti/docs/middle-frame.png', fullPage: true });
         await browser2.close();
         console.log('Middle frame screenshot saved');

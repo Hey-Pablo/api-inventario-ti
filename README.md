@@ -1,6 +1,6 @@
 # API de Inventário de TI
 
-> **Status: concluído, imagem Docker ainda não testada no PC do Pablo.** API com autenticação JWT, CRUD de equipamentos, licenças, relatórios, documentação OpenAPI/Swagger, Docker Compose e CI/CD.
+> **Status: concluído, imagem Docker ainda não testada no PC do Pablo.** API com autenticação JWT, CRUD de equipamentos, licenças, relatórios, documentação OpenAPI/Swagger, Docker Compose e CI/CD. **Testes: 15/15 passando**
 
 API REST para controle de equipamentos, licenças e movimentações entre filiais. Desenvolvida com Node.js, TypeScript, Express, PostgreSQL, Prisma, Zod, JWT, Swagger UI e Docker.
 
@@ -259,21 +259,21 @@ api-inventario-ti/
 
 ## Telas
 
-### Terminal — Demonstração completa (desktop)
+### Terminal — Demonstração (desktop)
 ![Terminal Desktop](docs/img/terminal-desktop.png)
-*Fluxo completo: health check, login, CRUD de equipamentos, movimentação entre filiais, licenças e relatórios*
+*Saída real da API: health check, login, CRUD de equipamentos, movimentação e licenças*
 
 ### Terminal — Demonstração (mobile)
 ![Terminal Mobile](docs/img/terminal-mobile.png)
-*Mesmo fluxo responsivo em viewport mobile*
+*Fluxo responsivo em viewport mobile (390x844)*
 
-### Swagger UI — Documentação OpenAPI (desktop)
+### Swagger UI — Documentação (desktop)
 ![Swagger Desktop](docs/img/swagger-desktop.png)
-*Interface interativa para testar todos os endpoints autenticados*
+*Interface interativa para testar endpoints*
 
-### Swagger UI — Documentação OpenAPI (mobile)
+### Swagger UI — Documentação (mobile)
 ![Swagger Mobile](docs/img/swagger-mobile.png)
-*Swagger UI responsivo para consulta rápida em mobile*
+*Swagger UI responsivo para mobile*
 
 ## Dados fictícios
 
