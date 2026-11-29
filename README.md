@@ -1,12 +1,12 @@
 # API de Inventário de TI
 
-> **Status: completo (imagem Docker ainda não testada).** API com autenticação JWT, CRUD de equipamentos, licenças, relatórios, documentação OpenAPI/Swagger, Docker Compose e CI/CD.
+> **Status: concluído, imagem Docker ainda não testada no PC do Pablo.** API com autenticação JWT, CRUD de equipamentos, licenças, relatórios, documentação OpenAPI/Swagger, Docker Compose e CI/CD. **Testes: 15/15 passando**
 
 API REST para controle de equipamentos, licenças e movimentações entre filiais. Desenvolvida com Node.js, TypeScript, Express, PostgreSQL, Prisma, Zod, JWT, Swagger UI e Docker.
 
 ## Demonstração
 
-> **Demonstração:** [Localmente via Docker](#como-testar-localmente)
+![Demonstração da API](docs/demo.gif)
 
 ## Tecnologias
 
@@ -52,17 +52,17 @@ npm run dev
 ```sh
 # 1. Ajustar variáveis no .env (JWT_SECRET, PORT)
 # 2. Construir e subir containers
-docker-compose up --build
+docker compose up --build
 
 # Ou sem rebuild:
-docker-compose up
+docker compose up
 ```
 
 O PostgreSQL fica na porta 5432 e a API na porta 3000 (por padrão).
 
 ## Credenciais de teste
 
-Após `npm run seed` ou `docker-compose up`:
+Após `npm run seed` ou `docker compose up`:
 
 | Email | Papel | Senha |
 |-------|-------|-------|
@@ -206,20 +206,25 @@ npm run test:watch
 npm run test:coverage
 ```
 
-### Testes manuais com Docker
+### Testes manuais com Docker (no PC do Pablo, com Docker instalado)
 
+Estes testes validam a imagem Docker e o Compose. A imagem não roda na VPS de desenvolvimento.
+
+**Comando exato para teste:**
 ```sh
-# Subir containers
-docker-compose up -d
-
-# Verificar saúde
-curl http://localhost:3000/health
-
-# Testar login
-curl -X POST http://localhost:3000/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@example.com","senha":"<sua-senha>"}'
+docker compose up -d && sleep 10 && curl -s http://localhost:3000/health | jq .
 ```
+
+Passos detalhados:
+1. Suba tudo: `docker compose up --build -d`
+2. Espere os dois containers ficarem `healthy`: `docker compose ps`
+3. Confira a saúde da API: `curl -s http://localhost:3000/health` (esperado: `{"status":"ok"}`)
+4. Rode o seed dentro do container: `docker compose exec -e SEED_PASSWORD=troque-esta-senha api npm run seed` (se o `npm run seed` não existir na imagem, rode o seed no seu computador apontando para `localhost:5432`)
+5. Faça login: `curl -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" -d '{"email":"admin@example.com","senha":"troque-esta-senha"}'` (esperado: JSON com `token`)
+6. Liste equipamentos: `curl -H "Authorization: Bearer <token>" http://localhost:3000/equipamentos` (esperado: lista, mesmo que vazia)
+7. Desligue: `docker compose down` (use `-v` para apagar também o banco)
+
+Se algum passo falhar, anote o comando e a mensagem de erro e abra uma tarefa.
 
 ### Testes no PostgreSQL real
 
@@ -265,6 +270,24 @@ api-inventario-ti/
 ├─ .env.example
 └─ README.md
 ```
+
+## Telas
+
+### Terminal — Demonstração (desktop)
+![Terminal Desktop](docs/img/terminal-desktop.png)
+*Saída real da API: health check, login, CRUD de equipamentos, movimentação e licenças*
+
+### Terminal — Demonstração (mobile)
+![Terminal Mobile](docs/img/terminal-mobile.png)
+*Fluxo responsivo em viewport mobile (390x844)*
+
+### Swagger UI — Documentação (desktop)
+![Swagger Desktop](docs/img/swagger-desktop.png)
+*Interface interativa para testar endpoints*
+
+### Swagger UI — Documentação (mobile)
+![Swagger Mobile](docs/img/swagger-mobile.png)
+*Swagger UI responsivo para mobile*
 
 ## Dados fictícios
 
