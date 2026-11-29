@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swagger UI - API de Inventário de TI</title>
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5.9.0/swagger-ui.css" />
+    <style>
+        html, body { margin: 0; padding: 0; height: 100%; background: #1e1e1e; }
+        #swagger-ui { height: 100%; }
+        .topbar { display: none; }
+        .scheme-container { background: #2d2d2d !important; }
+        .opblock { border-color: #3c3c3c !important; }
+        .opblock-summary { background: #2d2d2d !important; border-color: #3c3c3c !important; }
+        .opblock-description { color: #d4d4d4 !important; }
+        .parameter__name { color: #9cdcfe !important; }
+        .parameter__type { color: #ce9178 !important; }
+    </style>
+</head>
+<body>
+    <div id="swagger-ui"></div>
+    <script src="https://unpkg.com/swagger-ui-dist@5.9.0/swagger-ui-bundle.js"></script>
+    <script>
+        const spec = {
+            "openapi": "3.1.0",
+            "info": {
+                "title": "API de Inventário de TI",
+                "version": "1.0.0",
+                "description": "API REST para controle de equipamentos, licenças e movimentações entre filiais"
+            },
+            "servers": [{ "url": "http://localhost:3000" }],
+            "components": {
+                "securitySchemes": {
+                    "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+                },
+                "schemas": {
+                    "Equipamento": {
+                        "type": "object",
+                        "properties": {
+                            "id": { "type": "string", "format": "uuid" },
+                            "nome": { "type": "string" },
+                            "patrimonio": { "type": "string" },
+                            "filialId": { "type": "string", "format": "uuid" }
+                        }
+                    },
+                    "Licenca": {
+                        "type": "object",
+                        "properties": {
+                            "id": { "type": "string", "format": "uuid" },
+                            "nome": { "type": "string" },
+                            "tipo": { "type": "string", "enum": ["ETIQUETA", "CASE", "KIT_DOCUMENTACAO", "SOFTWARE"] },
+                            "fabricante": { "type": "string" },
+                            "quantidadeAtual": { "type": "integer" },
+                            "quantidadeMaxima": { "type": "integer" },
+                            "vencimento": { "type": "string", "format": "date-time", "nullable": true }
+                        }
+                    }
+                }
+            },
+            "paths": {
+                "/health": { "get": { "summary": "Health check", "responses": { "200": { "description": "OK" } } } },
+                "/auth/login": { "post": { "summary": "Login", "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "email": { "type": "string" }, "senha": { "type": "string" } } } } } }, "responses": { "200": { "description": "Token JWT" } } } },
+                "/filiais": { "get": { "summary": "Listar filiais", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Lista de filiais" } } } },
+                "/equipamentos": { "get": { "summary": "Listar equipamentos", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "pagina", "in": "query", "schema": { "type": "integer" } }, { "name": "limite", "in": "query", "schema": { "type": "integer" } }, { "name": "nome", "in": "query", "schema": { "type": "string" } }, { "name": "filialId", "in": "query", "schema": { "type": "string", "format": "uuid" } }], "responses": { "200": { "description": "Lista paginada" } } }, "post": { "summary": "Criar equipamento", "security": [{ "bearerAuth": [] }], "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Equipamento" } } } }, "responses": { "201": { "description": "Criado" } } } },
+                "/equipamentos/{id}": { "get": { "summary": "Detalhar equipamento", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }], "responses": { "200": { "description": "Equipamento" } } } },
+                "/equipamentos/{id}/movimentar": { "post": { "summary": "Movimentar equipamento", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }], "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "destinoId": { "type": "string", "format": "uuid" } } } } } }, "responses": { "201": { "description": "Movimentação criada" } } } },
+                "/equipamentos/{id}/historico": { "get": { "summary": "Histórico de movimentações", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }], "responses": { "200": { "description": "Histórico" } } } },
+                "/licencas": { "get": { "summary": "Listar licenças", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "dias", "in": "query", "schema": { "type": "integer" } }], "responses": { "200": { "description": "Lista de licenças" } } }, "post": { "summary": "Criar licença", "security": [{ "bearerAuth": [] }], "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Licenca" } } } }, "responses": { "201": { "description": "Criada" } } } },
+                "/relatorios/por-filial": { "get": { "summary": "Relatório por filial", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Relatório agregado" } } } }
+            }
+        };
+
+        window.onload = function() {
+            SwaggerUIBundle({
+                spec: spec,
+                dom_id: '#swagger-ui',
+                presets: [SwaggerUIBundle.presets.apis],
+                layout: 'BaseLayout',
+                deepLinking: true
+            });
+        };
+    </script>
+</body>
+</html>
