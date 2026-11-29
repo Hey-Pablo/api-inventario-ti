@@ -6,8 +6,6 @@ API REST para controle de equipamentos, licenças e movimentações entre filiai
 
 ## Demonstração
 
-> **Demonstração:** em breve
-
 ![Demonstração da API](docs/demo.gif)
 
 ## Tecnologias
@@ -222,7 +220,7 @@ Se algum passo falhar, anote o comando e a mensagem de erro e abra uma tarefa.
 4. Rodar serviços manualmente ou com `npm run dev`
 
 ```sh
-npx prismate migrate dev
+npx prisma migrate dev
 SEED_PASSWORD='teste123' npm run seed
 npm run dev
 ```
